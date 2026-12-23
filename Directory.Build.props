@@ -1,0 +1,8 @@
+<Project>
+  <!-- Defaults are the paths Hugin's Vibes uses on a PhValheim server. Elsewhere, override them:
+         dotnet build -c Release -p:VibesLibs=/my/libs -p:VibesPak=/my/pak -->
+  <PropertyGroup>
+    <VibesLibs Condition="'$(VibesLibs)' == ''">/opt/stateful/vibes/libs</VibesLibs>
+    <VibesPak Condition="'$(VibesPak)' == ''">/opt/stateful/vibes/buildpak/current</VibesPak>
+  </PropertyGroup>
+</Project>

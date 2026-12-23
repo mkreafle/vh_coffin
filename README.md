@@ -1,0 +1,95 @@
+# CoffinChest
+
+A Valheim mod that adds a coffin you can build. When you die, your items go to your coffin instead of a tombstone. It also lets you craft and build with materials from nearby chests, and put your items away in them with one button.
+
+| | |
+| --- | --- |
+| Build with | Hammer, Furniture tab, near a workbench |
+| Cost | 10 wood, 1 greydwarf eye |
+| Limit | One per character |
+| Storage | 1000 stacks |
+
+## When you die
+
+Everything a tombstone would have held is moved to your coffin, however far away it is. A tombstone appears for a second or two while that happens, and a message after you respawn tells you where your items are.
+
+You get a normal tombstone, and a warning, if:
+
+- you have no coffin
+- your coffin doesn't have room for everything; nothing is moved in that case
+- the coffin can't be reached, for example because someone keeps it open for a minute
+
+You can also use the coffin as an ordinary chest. It shows more rows as it fills up. Like a vanilla chest, anyone can open it unless it is inside a ward, and it drops its contents if destroyed.
+
+To move your coffin, remove it and build a new one.
+
+## Storing and sorting
+
+| Do this | To |
+| --- | --- |
+| Press **H**, or click **Store nearby** | Put your items into chests within 15 m that already hold the same item, nearest first |
+| Click **Sort** | Sort your inventory and combine stacks |
+| Click **Sort chest** | Sort the open chest |
+| Pick up an item, then click **Trash** | Delete it, after confirming |
+| **Alt + click** an inventory slot | Lock or unlock the slot |
+
+The buttons are on the inventory screen.
+
+- Your hotbar row, equipped items and locked slots are never stored or sorted. The game's own **Place stacks** button leaves locked slots alone too.
+- **Store nearby** skips coffins, carts, ships, chests you can't access, and chests another player has open.
+- A lock belongs to the slot, not the item. It is highlighted, and saved with your character.
+
+## Crafting and building from chests
+
+Crafting, upgrading and building use materials from chests within 20 m as well as your inventory. Your own items are used first, then the nearest chest. The amounts you need turn red only if you and those chests together don't have enough.
+
+- Coffins, carts, ships, chests you can't access, and chests another player has open are never used.
+- Slot locks don't apply here: crafting can use items in your locked slots, as it does without the mod.
+- In multiplayer, you may be told to try again if another player's game was the last to control a chest. Nothing is used up when that happens.
+- Repairing, fuel, cooking and smelting don't take from chests.
+
+### Settings
+
+These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer.
+
+| Section | Setting | Default | |
+| --- | --- | --- | --- |
+| `Store nearby` | `Key` | `H` | `None` turns the hotkey off |
+| `Store nearby` | `Range` | 15 | 1-50 metres |
+| `Store nearby` | `IncludeHotbar` | false | Also store items from the hotbar row |
+| `Craft from chests` | `Enabled` | true | Use nearby chests for crafting and building |
+| `Craft from chests` | `Range` | 20 | 1-50 metres |
+
+PhValheim resets this folder whenever a world is updated. To keep your changes, set them as a custom config for the mod in the PhValheim admin.
+
+## Install
+
+The mod must be installed on **the server and every client**.
+
+- **PhValheim:** add the mod to a world with both the Server and Client switches on, then click Update.
+- **Manually:** install [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/), then put `CoffinChest.dll` in `BepInEx/plugins/`.
+
+> **Before you remove this mod, empty your coffins.** Valheim permanently deletes objects it doesn't recognise, so loading a world without the mod destroys its coffins and everything in them.
+
+## Build
+
+### With Hugin's Vibes (PhValheim)
+
+1. In the PhValheim admin, open **Hugin's Vibes** and choose **+ Import**.
+2. Enter this repository's URL.
+3. Open the imported Vibe and build it.
+
+The Build Pak must be installed and the game assemblies harvested first; both are in Vibes Settings.
+
+### Elsewhere
+
+You need the .NET SDK:
+
+```
+dotnet build -c Release -p:VibesLibs=/path/to/libs -p:VibesPak=/path/to/pak
+```
+
+- `VibesLibs` is a folder holding the DLLs from the game's `Managed` folder.
+- `VibesPak` is a folder containing `bepinex/BepInEx.dll` and `bepinex/0Harmony.dll`.
+
+The result is `bin/Release/net472/CoffinChest.dll`. Game files are not included in this repository.

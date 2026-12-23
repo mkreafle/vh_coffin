@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.4.0
+
+- Crafting, upgrading and building now use materials from nearby chests as well as your inventory.
+- Fixed: a "Store nearby" reply that arrived late could make the game stack your items into that chest.
+
+## 0.3.0
+
+- New "Store nearby" button and hotkey (H): puts your items into nearby chests that already hold the same item.
+- New buttons to sort your inventory, sort a chest, and delete an item.
+- Alt + click locks an inventory slot so its item stays put.
+
+## 0.2.0
+
+- When you die, your items go to your coffin instead of a tombstone.
+- If you have no coffin, or it is full, you get a normal tombstone and a warning.
+- Each character can have only one coffin.
+- Coffins now hold up to 1000 stacks. The size settings are gone.
+- Coffins now cost 10 wood and 1 greydwarf eye.
+
+## 0.1.0
+
+- First version: a buildable coffin storage chest.

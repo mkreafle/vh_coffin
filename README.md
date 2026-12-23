@@ -19,15 +19,15 @@ You get a normal tombstone, and a warning, if:
 - your coffin doesn't have room for everything; nothing is moved in that case
 - the coffin can't be reached, for example because someone keeps it open for a minute
 
-You can also use the coffin as an ordinary chest. It shows more rows as it fills up. Like a vanilla chest, anyone can open it unless it is inside a ward, and it drops its contents if destroyed.
+You can also use the coffin as an ordinary chest. It shows more rows as it fills up. Only the player who built it can open it. Like any chest, it can still be broken by monsters or other players, and then drops its contents.
 
-To move your coffin, remove it and build a new one.
+To move your coffin, empty it, remove it and build a new one. It can't be removed with the Hammer while it has anything in it.
 
 ## Storing and sorting
 
 | Do this | To |
 | --- | --- |
-| Press **H**, or click **Store nearby** | Put your items into chests within 15 m that already hold the same item, nearest first |
+| Press **H**, or click **Store nearby** | Put your items into chests within 64 m that already hold the same item, nearest first |
 | Click **Sort** | Sort your inventory and combine stacks |
 | Click **Sort chest** | Sort the open chest |
 | Pick up an item, then click **Trash** | Delete it, after confirming |
@@ -41,7 +41,7 @@ The buttons are on the inventory screen.
 
 ## Crafting and building from chests
 
-Crafting, upgrading and building use materials from chests within 20 m as well as your inventory. Your own items are used first, then the nearest chest. The amounts you need turn red only if you and those chests together don't have enough.
+Crafting, upgrading and building use materials from chests within 64 m as well as your inventory. Your own items are used first, then the nearest chest. The amounts you need turn red only if you and those chests together don't have enough.
 
 - Coffins, carts, ships, chests you can't access, and chests another player has open are never used.
 - Slot locks don't apply here: crafting can use items in your locked slots, as it does without the mod.
@@ -55,10 +55,12 @@ These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer
 | Section | Setting | Default | |
 | --- | --- | --- | --- |
 | `Store nearby` | `Key` | `H` | `None` turns the hotkey off |
-| `Store nearby` | `Range` | 15 | 1-50 metres |
+| `Store nearby` | `Range` | 64 | 1-64 metres |
 | `Store nearby` | `IncludeHotbar` | false | Also store items from the hotbar row |
 | `Craft from chests` | `Enabled` | true | Use nearby chests for crafting and building |
-| `Craft from chests` | `Range` | 20 | 1-50 metres |
+| `Craft from chests` | `Range` | 64 | 1-64 metres |
+
+64 m is as far as the game reliably keeps chests loaded. On the lowest simulation distance setting that can be as little as 32 m, and chests beyond the loaded area are skipped.
 
 PhValheim resets this folder whenever a world is updated. To keep your changes, set them as a custom config for the mod in the PhValheim admin.
 

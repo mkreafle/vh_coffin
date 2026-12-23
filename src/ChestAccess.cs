@@ -13,6 +13,12 @@ namespace CoffinChest
     /// </summary>
     internal static class ChestAccess
     {
+        /// <summary>
+        /// The game loads a square around the player that, with standard settings, reaches at least
+        /// this far wherever they stand. It takes control of anything outside that square away.
+        /// </summary>
+        internal const float MaxRange = 64f;
+
         internal const float AnswerSeconds = 1.5f;
         private const float LateReplySeconds = 10f;
 
@@ -52,6 +58,8 @@ namespace CoffinChest
             // Carts and ships keep their storage on a different object.
             ZNetView view = chest.GetComponent<ZNetView>();
             if (view == null || !view.IsValid() || chest.m_wagon != null || chest.m_rootObjectOverride != null) return false;
+            // The loaded area is smaller on the lowest simulation distance.
+            if (!ZNetScene.InActiveArea(chest.transform.position, player.transform.position)) return false;
             if (chest.m_checkGuardStone && !PrivateArea.CheckAccess(chest.transform.position, 0f, false)) return false;
             switch (chest.m_privacy)
             {

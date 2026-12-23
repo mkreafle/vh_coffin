@@ -1,6 +1,6 @@
 {
   "name": "CoffinChest",
-  "version_number": "0.4.0",
+  "version_number": "0.5.0",
   "website_url": "",
   "description": "Adds a coffin you can build: when you die, your items go there instead of a tombstone. Also craft and build from nearby chests, store items in them with one button, sort, and lock slots.",
   "dependencies": [

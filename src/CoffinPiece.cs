@@ -104,6 +104,8 @@ namespace CoffinChest
             wear.m_fragmentRoots = new GameObject[0];
 
             container.m_name = DisplayName;
+            // Only the builder can open it, and it cannot be removed with the Hammer until empty.
+            container.m_privacy = Container.PrivacySetting.Private;
             container.m_width = Coffin.Columns;
             container.m_height = Coffin.MinRows;
             container.m_open = open;

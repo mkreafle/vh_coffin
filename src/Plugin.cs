@@ -12,7 +12,7 @@ namespace CoffinChest
         // Permanent: names the config file and identifies the mod to BepInEx.
         public const string PluginGuid = "mkreafle.coffinchest";
         public const string PluginName = "CoffinChest";
-        public const string PluginVersion = "0.4.0";
+        public const string PluginVersion = "0.5.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -28,14 +28,14 @@ namespace CoffinChest
             Instance = this;
             StoreKey = Config.Bind("Store nearby", "Key", KeyCode.H,
                 "Key that stores your items in nearby chests. None turns it off.");
-            StoreRange = Config.Bind("Store nearby", "Range", 15f, new ConfigDescription(
-                "How far away a chest can be, in metres.", new AcceptableValueRange<float>(1f, 50f)));
+            StoreRange = Config.Bind("Store nearby", "Range", ChestAccess.MaxRange, new ConfigDescription(
+                "How far away a chest can be, in metres.", new AcceptableValueRange<float>(1f, ChestAccess.MaxRange)));
             StoreHotbar = Config.Bind("Store nearby", "IncludeHotbar", false,
                 "Also store items from the first inventory row.");
             UseChests = Config.Bind("Craft from chests", "Enabled", true,
                 "Craft, upgrade and build with materials from nearby chests.");
-            UseRange = Config.Bind("Craft from chests", "Range", 20f, new ConfigDescription(
-                "How far away a chest can be, in metres.", new AcceptableValueRange<float>(1f, 50f)));
+            UseRange = Config.Bind("Craft from chests", "Range", ChestAccess.MaxRange, new ConfigDescription(
+                "How far away a chest can be, in metres.", new AcceptableValueRange<float>(1f, ChestAccess.MaxRange)));
             new Harmony(PluginGuid).PatchAll();
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }

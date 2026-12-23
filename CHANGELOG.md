@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Only the player who built a coffin can open it. This includes coffins that are already built.
+- A coffin must be empty before it can be removed with the Hammer.
+- Storing, crafting and building now reach chests up to 64 m away by default, which is also the new maximum.
+
 ## 0.4.0
 
 - Crafting, upgrading and building now use materials from nearby chests as well as your inventory.

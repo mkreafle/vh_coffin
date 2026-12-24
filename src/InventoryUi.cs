@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace CoffinChest
 {
-    /// <summary>Buttons on the inventory screen, the storage hotkey, and marking locked slots.</summary>
+    /// <summary>Buttons on the inventory screen, the storage hotkey, and marking slots.</summary>
     internal static class InventoryUi
     {
         private static readonly AccessTools.FieldRef<InventoryGui, ItemDrop.ItemData> DragItem =
@@ -18,6 +18,9 @@ namespace CoffinChest
         private static readonly AccessTools.FieldRef<InventoryGui, Container> OpenChest =
             AccessTools.FieldRefAccess<InventoryGui, Container>("m_currentContainer");
 
+        private static readonly Color LockedColor = new Color(1f, 0.7f, 0.15f, 0.35f);
+        private static readonly Color RestockColor = new Color(0.2f, 0.6f, 1f, 0.4f);
+
         internal static void AddButtons(InventoryGui gui)
         {
             // Above the inventory, where the game leaves a 30 pixel strip free.
@@ -25,6 +28,7 @@ namespace CoffinChest
             AddButton(gui, gui.m_player, "StoreNearby", "Store nearby", topLeft, new Vector2(65f, 25f), StoreNearby);
             AddButton(gui, gui.m_player, "SortInventory", "Sort", topLeft, new Vector2(200f, 25f), () => Items.SortPlayer(Player.m_localPlayer));
             AddButton(gui, gui.m_player, "Trash", "Trash", topLeft, new Vector2(335f, 25f), () => Trash(gui));
+            AddButton(gui, gui.m_player, "Restock", "Restock", topLeft, new Vector2(470f, 25f), Restock);
             // Below the chest: its top edge is taken by the game's own buttons.
             AddButton(gui, gui.m_container, "SortChest", "Sort chest", new Vector2(0.5f, 0f), new Vector2(0f, -25f), () => SortOpenChest(gui));
         }
@@ -54,9 +58,12 @@ namespace CoffinChest
 
         internal static void Update()
         {
-            if (Player.m_localPlayer == null || Plugin.StoreKey.Value == KeyCode.None) return;
-            if (ZInput.GetKeyDown(Plugin.StoreKey.Value) && !KeyIsTaken()) StoreNearby();
+            if (Player.m_localPlayer == null) return;
+            if (Pressed(Plugin.StoreKey.Value)) StoreNearby();
+            else if (Pressed(Plugin.RestockKey.Value)) Restock();
         }
+
+        private static bool Pressed(KeyCode key) => key != KeyCode.None && ZInput.GetKeyDown(key) && !KeyIsTaken();
 
         private static bool KeyIsTaken()
         {
@@ -72,6 +79,13 @@ namespace CoffinChest
             // An item being dragged must not be moved away underneath the cursor.
             if (InventoryGui.instance != null && DragItem(InventoryGui.instance) != null) return;
             Plugin.Instance.StartCoroutine(ChestStacker.Run(Player.m_localPlayer));
+        }
+
+        private static void Restock()
+        {
+            // The stack being dragged could otherwise change size underneath the cursor.
+            if (InventoryGui.instance != null && DragItem(InventoryGui.instance) != null) return;
+            Plugin.Instance.StartCoroutine(ChestStacker.Restock(Player.m_localPlayer));
         }
 
         private static void SortOpenChest(InventoryGui gui)
@@ -91,9 +105,9 @@ namespace CoffinChest
                 player.Message(MessageHud.MessageType.Center, "Pick up an item first, then click Trash");
                 return;
             }
-            if (item.m_shared.m_questItem || (inventory == player.GetInventory() && Items.IsLocked(player, item.m_gridPos)))
+            if (item.m_shared.m_questItem || (inventory == player.GetInventory() && Items.IsKept(player, item.m_gridPos)))
             {
-                player.Message(MessageHud.MessageType.Center, "That item is locked");
+                player.Message(MessageHud.MessageType.Center, "That slot is marked. Alt + click it to clear the mark first");
                 return;
             }
 
@@ -125,27 +139,33 @@ namespace CoffinChest
             AccessTools.Method(typeof(InventoryGui), "SetupDragItem").Invoke(gui, new object[] { null, null, 1 });
         }
 
-        internal static bool TryToggleLock(InventoryGui gui, InventoryGrid grid, ItemDrop.ItemData item, Vector2i slot)
+        internal static bool TryCycleMark(InventoryGui gui, InventoryGrid grid, Vector2i slot)
         {
             Player player = Player.m_localPlayer;
             if (player == null || grid != gui.m_playerGrid || DragItem(gui) != null) return false;
             if (!ZInput.GetKey(KeyCode.LeftAlt) && !ZInput.GetKey(KeyCode.RightAlt)) return false;
-            if (item != null || Items.IsLocked(player, slot)) Items.ToggleLock(player, slot);
+            SlotMark before = Items.GetMark(player, slot);
+            SlotMark after = Items.CycleMark(player, slot);
+            if (after == before) return true;
+            player.Message(MessageHud.MessageType.TopLeft,
+                after == SlotMark.Locked ? "Slot locked" : after == SlotMark.Restock ? "Slot will be restocked" : "Slot unmarked");
             return true;
         }
 
-        internal static void MarkLocks(Player player, List<InventoryElement> elements)
+        internal static void DrawMarks(Player player, List<InventoryElement> elements)
         {
             foreach (InventoryElement element in elements)
             {
                 Transform mark = element.transform.Find("CoffinChest_Lock");
-                bool locked = Items.IsLocked(player, element.Position);
+                SlotMark state = Items.GetMark(player, element.Position);
+                bool marked = state != SlotMark.None;
                 if (mark == null)
                 {
-                    if (!locked) continue;
+                    if (!marked) continue;
                     mark = CreateMark(element.transform);
                 }
-                if (mark.gameObject.activeSelf != locked) mark.gameObject.SetActive(locked);
+                if (mark.gameObject.activeSelf != marked) mark.gameObject.SetActive(marked);
+                if (marked) mark.GetComponent<Image>().color = state == SlotMark.Locked ? LockedColor : RestockColor;
             }
         }
 
@@ -159,7 +179,6 @@ namespace CoffinChest
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             Image image = mark.GetComponent<Image>();
-            image.color = new Color(1f, 0.7f, 0.15f, 0.35f);
             image.raycastTarget = false;
             return rect;
         }
@@ -184,9 +203,9 @@ namespace CoffinChest
     [HarmonyPatch(typeof(InventoryGui), "OnSelectedItem")]
     internal static class InventoryGui_OnSelectedItem_Patch
     {
-        private static bool Prefix(InventoryGui __instance, InventoryGrid grid, ItemDrop.ItemData item, Vector2i pos)
+        private static bool Prefix(InventoryGui __instance, InventoryGrid grid, Vector2i pos)
         {
-            return !InventoryUi.TryToggleLock(__instance, grid, item, pos);
+            return !InventoryUi.TryCycleMark(__instance, grid, pos);
         }
     }
 
@@ -196,7 +215,7 @@ namespace CoffinChest
     {
         private static void Postfix(Player player, List<InventoryElement> ___m_elements)
         {
-            if (player != null) InventoryUi.MarkLocks(player, ___m_elements);
+            if (player != null) InventoryUi.DrawMarks(player, ___m_elements);
         }
     }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- New "Restock" button and hotkey (H): fills the slots you marked for restocking from nearby chests, even if they are empty.
+- **Alt + click** now has a third mark: locked (orange), restock (blue), none.
+
 ## 0.7.0
 
 - Adding fuel to fires, torches, smelters, ovens and shield generators now takes it from a nearby chest if you aren't carrying any.

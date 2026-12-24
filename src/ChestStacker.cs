@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -5,26 +6,71 @@ using UnityEngine;
 namespace CoffinChest
 {
     /// <summary>
-    /// "Store nearby": moves items the player carries into nearby chests that already hold some of
-    /// the same item.
+    /// "Store nearby" and "Restock": move items between the player and nearby chests, one chest at
+    /// a time, nearest first.
     /// </summary>
     internal static class ChestStacker
     {
+        private sealed class Tally
+        {
+            internal int Moved;
+            internal int Chests;
+            internal int Busy;
+        }
+
         private static bool _running;
 
         internal static void Start() => _running = false;
 
+        /// <summary>Puts items the player carries into chests that already hold some of the same item.</summary>
         internal static IEnumerator Run(Player player)
+        {
+            Tally tally = new Tally();
+            return Visit(player, tally,
+                chest => player.GetInventory().GetAllItems().Any(i =>
+                    Items.MayStore(player, i, !Plugin.StoreHotbar.Value) && chest.ContainsItemByName(i.m_shared.m_name)),
+                chest => Items.StoreMatching(player, chest, skipHotbar: !Plugin.StoreHotbar.Value),
+                () => tally.Moved > 0
+                    ? $"Stored {Count(tally.Moved, "item")} in {Count(tally.Chests, "chest")}"
+                    : "Nothing to store in nearby chests");
+        }
+
+        /// <summary>Fills the slots the player marked for restocking.</summary>
+        internal static IEnumerator Restock(Player player)
+        {
+            if (player != null && !Items.HasRestockMarks(player))
+            {
+                player.Message(MessageHud.MessageType.Center, "Nothing is marked for restocking. Alt + click an item twice to mark it");
+                return Enumerable.Empty<object>().GetEnumerator();
+            }
+            Tally tally = new Tally();
+            bool tooHeavy = false;
+            return Visit(player, tally,
+                chest => Items.CanRestock(player, chest),
+                chest =>
+                {
+                    int moved = Items.Restock(player, chest, out bool limited);
+                    tooHeavy |= limited;
+                    return moved;
+                },
+                () => (tally.Moved > 0
+                        ? $"Restocked {Count(tally.Moved, "item")} from {Count(tally.Chests, "chest")}"
+                        : tooHeavy ? "Nothing restocked" : "Nothing to restock from nearby chests")
+                    + (tooHeavy ? ". You can't carry any more" : ""));
+        }
+
+        private static string Count(int number, string noun) => $"{number} {noun}{(number == 1 ? "" : "s")}";
+
+        private static IEnumerator Visit(Player player, Tally tally, Func<Inventory, bool> hasWork, Func<Inventory, int> work, Func<string> summary)
         {
             if (_running || player == null || player.IsDead() || player.IsTeleporting()) yield break;
             _running = true;
-            int moved = 0, chests = 0, busy = 0;
             try
             {
                 foreach (Container chest in ChestAccess.Nearby(player, Plugin.StoreRange.Value))
                 {
                     // Waiting for an earlier chest takes time, so check again.
-                    if (!ChestAccess.CanUse(chest, player) || !HasWork(player, chest)) continue;
+                    if (!ChestAccess.CanUse(chest, player) || !hasWork(chest.GetInventory())) continue;
 
                     if (!ChestAccess.IsReady(chest))
                     {
@@ -37,16 +83,16 @@ namespace CoffinChest
                         if (!ChestAccess.CanUse(chest, player)) continue;
                         if (!ChestAccess.IsReady(chest))
                         {
-                            busy++;
+                            tally.Busy++;
                             continue;
                         }
                     }
 
-                    int count = Items.StoreMatching(player, chest.GetInventory(), skipHotbar: !Plugin.StoreHotbar.Value);
+                    int count = work(chest.GetInventory());
                     if (count > 0)
                     {
-                        moved += count;
-                        chests++;
+                        tally.Moved += count;
+                        tally.Chests++;
                     }
                 }
             }
@@ -57,17 +103,9 @@ namespace CoffinChest
             }
             if (player == null) yield break;
 
-            string text = moved > 0
-                ? $"Stored {moved} {(moved == 1 ? "item" : "items")} in {chests} {(chests == 1 ? "chest" : "chests")}"
-                : "Nothing to store in nearby chests";
-            if (busy > 0) text += $" ({busy} in use)";
+            string text = summary();
+            if (tally.Busy > 0) text += $" ({tally.Busy} in use)";
             player.Message(MessageHud.MessageType.Center, text);
-        }
-
-        private static bool HasWork(Player player, Container chest)
-        {
-            return player.GetInventory().GetAllItems().Any(i =>
-                Items.MayStore(player, i, !Plugin.StoreHotbar.Value) && chest.GetInventory().ContainsItemByName(i.m_shared.m_name));
         }
     }
 }

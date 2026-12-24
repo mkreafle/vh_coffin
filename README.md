@@ -30,23 +30,26 @@ To move your coffin, empty it, remove it and build a new one. It can't be remove
 | Do this | To |
 | --- | --- |
 | Press **`` ` ``** (the **~** key, above Tab), or click **Store nearby** | Put your items into chests within 64 m that already hold the same item, nearest first |
+| Press **H**, or click **Restock** | Fill the slots you marked for restocking from chests within 64 m |
 | Click **Sort** | Sort your inventory and combine stacks |
 | Click **Sort chest** | Sort the open chest |
 | Pick up an item, then click **Trash** | Delete it, after confirming |
-| **Alt + click** an inventory slot | Lock or unlock the slot |
+| **Alt + click** an item | Change its slot's mark: locked, then restock, then none |
 
 The buttons are on the inventory screen.
 
-- Your hotbar row, equipped items and locked slots are never stored or sorted. The game's own **Place stacks** button leaves locked slots alone too.
-- **Store nearby** skips coffins, carts, ships, chests you can't access, and chests another player has open.
-- A lock belongs to the slot, not the item. It is highlighted, and saved with your character.
+- Your hotbar row, equipped items and marked slots are never stored or sorted. The game's own **Place stacks** button leaves marked slots alone too.
+- **Store nearby** and **Restock** skip coffins, carts, ships, chests you can't access, and chests another player has open.
+- **Locked** slots (orange) are left alone.
+- **Restock** slots (blue) are left alone too, and **Restock** fills them. They remember their item, so they are refilled even after you use the last one. If something else ends up in the slot, it isn't restocked. Only items that stack can be restocked, and restocking stops before you are carrying too much.
+- Marks belong to the slot and are saved with your character.
 
 ## Crafting and building from chests
 
 Crafting, upgrading and building use materials from chests within 64 m as well as your inventory. Your own items are used first, then the nearest chest. The amounts you need turn red only if you and those chests together don't have enough.
 
 - Coffins, carts, ships, chests you can't access, and chests another player has open are never used.
-- Slot locks don't apply here: crafting can use items in your locked slots, as it does without the mod.
+- Slot marks don't apply here: crafting can use items in your marked slots, as it does without the mod.
 - In multiplayer, you may be told to try again if another player's game was the last to control a chest. Nothing is used up when that happens.
 - Repairing doesn't take from chests.
 
@@ -65,6 +68,7 @@ These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer
 | `Store nearby` | `Key` | `BackQuote` | The **~** key. Use another key name, such as `H`, or `None` to turn the hotkey off |
 | `Store nearby` | `Range` | 64 | 1-64 metres |
 | `Store nearby` | `IncludeHotbar` | false | Also store items from the hotbar row |
+| `Restock` | `Key` | `H` | `None` turns the hotkey off. Uses the `Store nearby` range |
 | `Craft from chests` | `Enabled` | true | Use nearby chests for crafting and building |
 | `Craft from chests` | `Fuel` | true | Also take fuel from nearby chests |
 | `Craft from chests` | `Range` | 64 | 1-64 metres |

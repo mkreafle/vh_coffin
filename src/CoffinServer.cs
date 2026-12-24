@@ -195,10 +195,12 @@ namespace CoffinChest
             }
             if (Time.time - delivery.HeldSince < HoldSeconds) return null;
 
-            DeliveryResult result = CoffinStorage.Merge(coffin.GetByteArray(ZDOVars.s_items), dropped, MaxBytes, out byte[] merged);
+            DeliveryResult result = CoffinStorage.Merge(coffin.GetByteArray(ZDOVars.s_items), dropped,
+                coffin.GetByteArray(CoffinSlots.Key), MaxBytes, out byte[] merged, out byte[] slots);
             if (result != DeliveryResult.Delivered) return result;
 
             coffin.Set(ZDOVars.s_items, merged);
+            coffin.Set(CoffinSlots.Key, slots);
             coffin.Set(ZDOVars.s_inUse, 0);
             ZDOMan.instance.DestroyZDO(tombstone);
             return DeliveryResult.Delivered;

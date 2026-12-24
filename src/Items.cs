@@ -14,7 +14,7 @@ namespace CoffinChest
         private static readonly MethodInfo InventoryChanged = AccessTools.Method(typeof(Inventory), "Changed");
 
         /// <summary>Recalculates weight and saves, as the game does after its own changes.</summary>
-        private static void Changed(Inventory inventory) => InventoryChanged.Invoke(inventory, new object[] { false, false });
+        internal static void Changed(Inventory inventory) => InventoryChanged.Invoke(inventory, new object[] { false, false });
 
         // Locks belong to slots, not items, so nothing is written on items that others may receive.
         // They are saved with the character.

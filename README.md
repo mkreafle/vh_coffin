@@ -13,6 +13,8 @@ A Valheim mod that adds a coffin you can build. When you die, your items go to y
 
 Everything a tombstone would have held is moved to your coffin, however far away it is. A tombstone appears for a second or two while that happens, and a message after you respawn tells you where your items are.
 
+Open your coffin and click **Take all** to get everything back in the inventory slots it was in, as with a tombstone. If something else is in a slot by then, the item goes to a free one. You need to equip your gear again yourself.
+
 You get a normal tombstone, and a warning, if:
 
 - you have no coffin

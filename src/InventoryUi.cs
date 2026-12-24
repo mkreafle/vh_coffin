@@ -120,7 +120,7 @@ namespace CoffinChest
             }, localizeText: false));
         }
 
-        private static void ClearDrag(InventoryGui gui)
+        internal static void ClearDrag(InventoryGui gui)
         {
             AccessTools.Method(typeof(InventoryGui), "SetupDragItem").Invoke(gui, new object[] { null, null, 1 });
         }

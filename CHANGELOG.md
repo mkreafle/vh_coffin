@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- **Take all** on a coffin puts your items back in the inventory slots they were in when you died.
+- Stacks from a death stay separate in the coffin unless it is short of space.
+
 ## 0.5.1
 
 - The "Store nearby" key is now ` (the ~ key) instead of H.

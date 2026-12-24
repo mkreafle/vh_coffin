@@ -27,7 +27,7 @@ To move your coffin, empty it, remove it and build a new one. It can't be remove
 
 | Do this | To |
 | --- | --- |
-| Press **H**, or click **Store nearby** | Put your items into chests within 64 m that already hold the same item, nearest first |
+| Press **`` ` ``** (the **~** key, above Tab), or click **Store nearby** | Put your items into chests within 64 m that already hold the same item, nearest first |
 | Click **Sort** | Sort your inventory and combine stacks |
 | Click **Sort chest** | Sort the open chest |
 | Pick up an item, then click **Trash** | Delete it, after confirming |
@@ -54,7 +54,7 @@ These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer
 
 | Section | Setting | Default | |
 | --- | --- | --- | --- |
-| `Store nearby` | `Key` | `H` | `None` turns the hotkey off |
+| `Store nearby` | `Key` | `BackQuote` | The **~** key. Use another key name, such as `H`, or `None` to turn the hotkey off |
 | `Store nearby` | `Range` | 64 | 1-64 metres |
 | `Store nearby` | `IncludeHotbar` | false | Also store items from the hotbar row |
 | `Craft from chests` | `Enabled` | true | Use nearby chests for crafting and building |

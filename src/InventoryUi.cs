@@ -55,12 +55,14 @@ namespace CoffinChest
         internal static void Update()
         {
             if (Player.m_localPlayer == null || Plugin.StoreKey.Value == KeyCode.None) return;
-            if (ZInput.GetKeyDown(Plugin.StoreKey.Value) && !IsTyping()) StoreNearby();
+            if (ZInput.GetKeyDown(Plugin.StoreKey.Value) && !KeyIsTaken()) StoreNearby();
         }
 
-        private static bool IsTyping()
+        private static bool KeyIsTaken()
         {
             return (Chat.instance != null && Chat.instance.HasFocus())
+                // The radial menu closes with the ` key.
+                || Hud.InRadial()
                 || Console.IsVisible() || TextInput.IsVisible() || Menu.IsVisible() || Minimap.InTextInput() || UnifiedPopup.IsVisible()
                 || (Hud.instance != null && Hud.instance.m_buildUi.SearchFieldFocused);
         }

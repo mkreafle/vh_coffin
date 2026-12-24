@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+- The "Store nearby" key is now ` (the ~ key) instead of H.
+
 ## 0.5.0
 
 - Only the player who built a coffin can open it. This includes coffins that are already built.

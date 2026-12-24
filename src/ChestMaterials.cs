@@ -23,7 +23,7 @@ namespace CoffinChest
         private const float PrepareSeconds = 0.5f;
 
         private static Mode _mode;
-        private static List<Container> _ready = new List<Container>();
+        private static List<Container> _ready;
         private static int _quality = 1;
         private static int _times = 1;
         private static float _nextPrepare;
@@ -33,7 +33,7 @@ namespace CoffinChest
         internal static void Start()
         {
             _mode = Mode.Off;
-            _ready.Clear();
+            _ready = null;
             _nextPrepare = 0f;
             _countedAt = float.MinValue;
         }
@@ -50,8 +50,7 @@ namespace CoffinChest
             int previous = Begin(player, Mode.Spending);
             if (_mode == Mode.Spending && previous != (int)Mode.Spending)
             {
-                // Nothing else can change these chests before the game's method returns.
-                _ready = ChestAccess.Nearby(player, Plugin.UseRange.Value).Where(ChestAccess.IsReady).ToList();
+                _ready = null;
                 _quality = quality;
                 _times = times;
             }
@@ -68,6 +67,15 @@ namespace CoffinChest
             _mode = enabled ? mode : Mode.Off;
             return previous;
         }
+
+        /// <summary>
+        /// Chests that can be spent from. Found when first needed, then kept: nothing else can
+        /// change them before the game's method returns.
+        /// </summary>
+        private static List<Container> Ready =>
+            _ready ?? (_ready = ChestAccess.Nearby(Player.m_localPlayer, Plugin.UseRange.Value).Where(ChestAccess.IsReady).ToList());
+
+        internal static bool IsSpending(Inventory inventory) => _mode == Mode.Spending && Applies(inventory);
 
         private static bool Applies(Inventory inventory)
         {
@@ -86,7 +94,7 @@ namespace CoffinChest
         internal static int Extra(Inventory inventory, string name, int quality)
         {
             if (name == null || !Applies(inventory)) return 0;
-            if (_mode == Mode.Spending) return _ready.Sum(c => c.GetInventory().CountItems(name, quality));
+            if (_mode == Mode.Spending) return Ready.Sum(c => c.GetInventory().CountItems(name, quality));
 
             if (Time.time - _countedAt > CountLifetime || Time.time < _countedAt) CountAll();
             return Counted.TryGetValue(name, out List<KeyValuePair<int, int>> counts)
@@ -125,7 +133,7 @@ namespace CoffinChest
             int missing = amount - carried;
             if (missing <= 0) return amount;
 
-            foreach (Container chest in _ready)
+            foreach (Container chest in Ready)
             {
                 int take = Math.Min(missing, chest.GetInventory().CountItems(name, quality));
                 if (take <= 0) continue;
@@ -143,7 +151,7 @@ namespace CoffinChest
         {
             Inventory carried = player.GetInventory();
             IEnumerable<Container> chests = _mode == Mode.Spending
-                ? _ready
+                ? Ready
                 : ChestAccess.Nearby(player, Plugin.UseRange.Value).Where(c => !ChestAccess.IsOpenElsewhere(c));
             List<ItemDrop.ItemData> items = chests.SelectMany(c => c.GetInventory().GetAllItems()).ToList();
             CraftingStation station = player.GetCurrentCraftingStation();
@@ -170,7 +178,7 @@ namespace CoffinChest
             {
                 string name = r.m_resItem.m_itemData.m_shared.m_name;
                 return Carried(inventory, name, -1) < r.GetAmount(_quality) * _times
-                    && _ready.Any(c => c.GetInventory().ItemCheated(name));
+                    && Ready.Any(c => c.GetInventory().ItemCheated(name));
             });
         }
 
@@ -256,7 +264,9 @@ namespace CoffinChest
     {
         private static void Postfix(Inventory __instance, string name, ref bool __result)
         {
-            if (!__result) __result = ChestMaterials.Extra(__instance, name, -1) > 0;
+            if (__result) return;
+            __result = ChestMaterials.Extra(__instance, name, -1) > 0;
+            if (!__result) ChestFuel.NotFound(__instance, name);
         }
     }
 

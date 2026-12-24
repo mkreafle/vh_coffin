@@ -12,7 +12,7 @@ namespace CoffinChest
         // Permanent: names the config file and identifies the mod to BepInEx.
         public const string PluginGuid = "mkreafle.coffinchest";
         public const string PluginName = "CoffinChest";
-        public const string PluginVersion = "0.6.0";
+        public const string PluginVersion = "0.7.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -21,6 +21,7 @@ namespace CoffinChest
         internal static ConfigEntry<bool> StoreHotbar;
         internal static ConfigEntry<bool> UseChests;
         internal static ConfigEntry<float> UseRange;
+        internal static ConfigEntry<bool> UseFuel;
 
         private void Awake()
         {
@@ -34,6 +35,8 @@ namespace CoffinChest
                 "Also store items from the first inventory row.");
             UseChests = Config.Bind("Craft from chests", "Enabled", true,
                 "Craft, upgrade and build with materials from nearby chests.");
+            UseFuel = Config.Bind("Craft from chests", "Fuel", true,
+                "Also take fuel for fires, smelters, ovens and shield generators from nearby chests. Needs Enabled.");
             UseRange = Config.Bind("Craft from chests", "Range", ChestAccess.MaxRange, new ConfigDescription(
                 "How far away a chest can be, in metres.", new AcceptableValueRange<float>(1f, ChestAccess.MaxRange)));
             new Harmony(PluginGuid).PatchAll();

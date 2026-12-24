@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- Adding fuel to fires, torches, smelters, ovens and shield generators now takes it from a nearby chest if you aren't carrying any.
+
 ## 0.6.0
 
 - **Take all** on a coffin puts your items back in the inventory slots they were in when you died.

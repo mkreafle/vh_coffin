@@ -48,7 +48,13 @@ Crafting, upgrading and building use materials from chests within 64 m as well a
 - Coffins, carts, ships, chests you can't access, and chests another player has open are never used.
 - Slot locks don't apply here: crafting can use items in your locked slots, as it does without the mod.
 - In multiplayer, you may be told to try again if another player's game was the last to control a chest. Nothing is used up when that happens.
-- Repairing, fuel, cooking and smelting don't take from chests.
+- Repairing doesn't take from chests.
+
+### Fuel
+
+Press or hold **E** on a fire, torch, smelter, oven or shield generator to add fuel as usual. If you aren't carrying any, it comes from the nearest chest that has some. Nothing is refuelled by itself, and food and ore still have to come from your inventory.
+
+This works alongside mods that make fires burn for free, such as EternalFires. Fuel is only taken when the game asks for it, so anything those mods keep lit uses nothing from your chests.
 
 ### Settings
 
@@ -60,6 +66,7 @@ These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer
 | `Store nearby` | `Range` | 64 | 1-64 metres |
 | `Store nearby` | `IncludeHotbar` | false | Also store items from the hotbar row |
 | `Craft from chests` | `Enabled` | true | Use nearby chests for crafting and building |
+| `Craft from chests` | `Fuel` | true | Also take fuel from nearby chests |
 | `Craft from chests` | `Range` | 64 | 1-64 metres |
 
 64 m is as far as the game reliably keeps chests loaded. On the lowest simulation distance setting that can be as little as 32 m, and chests beyond the loaded area are skipped.

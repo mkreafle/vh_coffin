@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- New **Rules** button on chests: choose which categories and items "Store nearby" puts in each chest, even if it is empty.
+- Looking at a chest shows its rules.
+
 ## 0.8.0
 
 - New "Restock" button and hotkey (H): fills the slots you marked for restocking from nearby chests, even if they are empty.

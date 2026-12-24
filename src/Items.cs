@@ -122,14 +122,18 @@ namespace CoffinChest
                 && !IsKept(player, item.m_gridPos);
         }
 
-        /// <summary>Moves what fits of every item the target already has some of. Returns how many moved.</summary>
-        internal static int StoreMatching(Player player, Inventory target, bool skipHotbar)
+        /// <summary>
+        /// Moves what fits of every item the target accepts: by default, those it already has some
+        /// of. Returns how many moved.
+        /// </summary>
+        internal static int StoreMatching(Player player, Inventory target, bool skipHotbar, Func<ItemDrop.ItemData, bool> accepts = null)
         {
             Inventory source = player.GetInventory();
+            if (accepts == null) accepts = i => target.ContainsItemByName(i.m_shared.m_name);
             int moved = 0;
             foreach (ItemDrop.ItemData item in source.GetAllItems().ToList())
             {
-                if (!MayStore(player, item, skipHotbar) || !target.ContainsItemByName(item.m_shared.m_name)) continue;
+                if (!MayStore(player, item, skipHotbar) || !accepts(item)) continue;
                 int before = item.m_stack;
                 if (target.AddItem(item))
                 {

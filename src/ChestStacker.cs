@@ -22,14 +22,23 @@ namespace CoffinChest
 
         internal static void Start() => _running = false;
 
-        /// <summary>Puts items the player carries into chests that already hold some of the same item.</summary>
+        /// <summary>Puts items the player carries into chests whose rules list them, or that already hold some.</summary>
         internal static IEnumerator Run(Player player)
         {
             Tally tally = new Tally();
             return Visit(player, tally,
-                chest => player.GetInventory().GetAllItems().Any(i =>
-                    Items.MayStore(player, i, !Plugin.StoreHotbar.Value) && chest.ContainsItemByName(i.m_shared.m_name)),
-                chest => Items.StoreMatching(player, chest, skipHotbar: !Plugin.StoreHotbar.Value),
+                chest => ChestRules.Load(chest).Order,
+                chest =>
+                {
+                    ChestRules rules = ChestRules.Load(chest);
+                    return player.GetInventory().GetAllItems().Any(i =>
+                        Items.MayStore(player, i, !Plugin.StoreHotbar.Value) && rules.Accepts(i, chest.GetInventory()));
+                },
+                chest =>
+                {
+                    ChestRules rules = ChestRules.Load(chest);
+                    return Items.StoreMatching(player, chest.GetInventory(), !Plugin.StoreHotbar.Value, i => rules.Accepts(i, chest.GetInventory()));
+                },
                 () => tally.Moved > 0
                     ? $"Stored {Count(tally.Moved, "item")} in {Count(tally.Chests, "chest")}"
                     : "Nothing to store in nearby chests");
@@ -46,10 +55,11 @@ namespace CoffinChest
             Tally tally = new Tally();
             bool tooHeavy = false;
             return Visit(player, tally,
-                chest => Items.CanRestock(player, chest),
+                chest => 0,
+                chest => Items.CanRestock(player, chest.GetInventory()),
                 chest =>
                 {
-                    int moved = Items.Restock(player, chest, out bool limited);
+                    int moved = Items.Restock(player, chest.GetInventory(), out bool limited);
                     tooHeavy |= limited;
                     return moved;
                 },
@@ -61,16 +71,17 @@ namespace CoffinChest
 
         private static string Count(int number, string noun) => $"{number} {noun}{(number == 1 ? "" : "s")}";
 
-        private static IEnumerator Visit(Player player, Tally tally, Func<Inventory, bool> hasWork, Func<Inventory, int> work, Func<string> summary)
+        private static IEnumerator Visit(Player player, Tally tally, Func<Container, int> order,
+            Func<Container, bool> hasWork, Func<Container, int> work, Func<string> summary)
         {
             if (_running || player == null || player.IsDead() || player.IsTeleporting()) yield break;
             _running = true;
             try
             {
-                foreach (Container chest in ChestAccess.Nearby(player, Plugin.StoreRange.Value))
+                foreach (Container chest in ChestAccess.Nearby(player, Plugin.StoreRange.Value).OrderBy(order))
                 {
                     // Waiting for an earlier chest takes time, so check again.
-                    if (!ChestAccess.CanUse(chest, player) || !hasWork(chest.GetInventory())) continue;
+                    if (!ChestAccess.CanUse(chest, player) || !hasWork(chest)) continue;
 
                     if (!ChestAccess.IsReady(chest))
                     {
@@ -88,7 +99,7 @@ namespace CoffinChest
                         }
                     }
 
-                    int count = work(chest.GetInventory());
+                    int count = work(chest);
                     if (count > 0)
                     {
                         tally.Moved += count;

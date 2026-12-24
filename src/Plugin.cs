@@ -12,7 +12,7 @@ namespace CoffinChest
         // Permanent: names the config file and identifies the mod to BepInEx.
         public const string PluginGuid = "mkreafle.coffinchest";
         public const string PluginName = "CoffinChest";
-        public const string PluginVersion = "0.8.0";
+        public const string PluginVersion = "0.9.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -67,6 +67,7 @@ namespace CoffinChest
             CoffinServer.Start();
             CoffinClient.Start();
             ChestAccess.Start();
+            ItemCategories.Start();
             ChestStacker.Start();
             ChestMaterials.Start();
         }

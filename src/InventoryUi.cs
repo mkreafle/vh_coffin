@@ -30,10 +30,16 @@ namespace CoffinChest
             AddButton(gui, gui.m_player, "Trash", "Trash", topLeft, new Vector2(335f, 25f), () => Trash(gui));
             AddButton(gui, gui.m_player, "Restock", "Restock", topLeft, new Vector2(470f, 25f), Restock);
             // Below the chest: its top edge is taken by the game's own buttons.
-            AddButton(gui, gui.m_container, "SortChest", "Sort chest", new Vector2(0.5f, 0f), new Vector2(0f, -25f), () => SortOpenChest(gui));
+            AddButton(gui, gui.m_container, "SortChest", "Sort chest", new Vector2(0.5f, 0f), new Vector2(-68f, -25f), () => SortOpenChest(gui));
+            AddButton(gui, gui.m_container, "Rules", "Rules", new Vector2(0.5f, 0f), new Vector2(68f, -25f), () => RulesWindow.ToggleOpen(gui));
+            RulesWindow.Create(gui);
         }
 
-        private static void AddButton(InventoryGui gui, RectTransform parent, string name, string text, Vector2 anchor, Vector2 position, System.Action action)
+        internal static Container GetOpenChest(InventoryGui gui) => OpenChest(gui);
+
+        internal static ItemDrop.ItemData GetDragged(InventoryGui gui) => DragItem(gui);
+
+        internal static Button AddButton(InventoryGui gui, RectTransform parent, string name, string text, Vector2 anchor, Vector2 position, System.Action action)
         {
             GameObject copy = Object.Instantiate(gui.m_takeAllButton.gameObject, parent, false);
             copy.name = "CoffinChest_" + name;
@@ -54,10 +60,12 @@ namespace CoffinChest
             {
                 if (Player.m_localPlayer != null && !Player.m_localPlayer.IsTeleporting()) action();
             });
+            return button;
         }
 
         internal static void Update()
         {
+            RulesWindow.Update();
             if (Player.m_localPlayer == null) return;
             if (Pressed(Plugin.StoreKey.Value)) StoreNearby();
             else if (Pressed(Plugin.RestockKey.Value)) Restock();

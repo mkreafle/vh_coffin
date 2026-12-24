@@ -31,6 +31,7 @@ To move your coffin, empty it, remove it and build a new one. It can't be remove
 | --- | --- |
 | Press **`` ` ``** (the **~** key, above Tab), or click **Store nearby** | Put your items into chests within 64 m that already hold the same item, nearest first |
 | Press **H**, or click **Restock** | Fill the slots you marked for restocking from chests within 64 m |
+| Click **Rules** | Choose what the open chest is for (see below) |
 | Click **Sort** | Sort your inventory and combine stacks |
 | Click **Sort chest** | Sort the open chest |
 | Pick up an item, then click **Trash** | Delete it, after confirming |
@@ -58,6 +59,15 @@ Crafting, upgrading and building use materials from chests within 64 m as well a
 Press or hold **E** on a fire, torch, smelter, oven or shield generator to add fuel as usual. If you aren't carrying any, it comes from the nearest chest that has some. Nothing is refuelled by itself, and food and ore still have to come from your inventory.
 
 This works alongside mods that make fires burn for free, such as EternalFires. Fuel is only taken when the game asks for it, so anything those mods keep lit uses nothing from your chests.
+
+### Chest rules
+
+Open a chest and click **Rules** to choose what **Store nearby** puts in it, even while it is empty. Pick categories such as wood or food, up to 16 specific items, or both.
+
+- A chest with rules gets only what they list. Chests without rules work as before: they get more of what they already hold.
+- Chests listing specific items are filled first, then chests with categories, then chests without rules. **Anything else** takes whatever is left.
+- Rules never stop you from putting something in by hand, and crafting, fuel and restocking can use any chest.
+- Rules belong to the chest, so everyone shares them. Look at a chest to see them.
 
 ### Settings
 

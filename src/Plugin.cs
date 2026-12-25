@@ -12,7 +12,7 @@ namespace CoffinChest
         // Permanent: names the config file and identifies the mod to BepInEx.
         public const string PluginGuid = "mkreafle.coffinchest";
         public const string PluginName = "CoffinChest";
-        public const string PluginVersion = "0.9.0";
+        public const string PluginVersion = "0.10.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -23,6 +23,8 @@ namespace CoffinChest
         internal static ConfigEntry<bool> UseChests;
         internal static ConfigEntry<float> UseRange;
         internal static ConfigEntry<bool> UseFuel;
+        internal static ConfigEntry<bool> FeedAnimals;
+        internal static ConfigEntry<float> FeedRange;
 
         private void Awake()
         {
@@ -42,6 +44,10 @@ namespace CoffinChest
                 "Also take fuel for fires, smelters, ovens and shield generators from nearby chests. Needs Enabled.");
             UseRange = Config.Bind("Craft from chests", "Range", ChestAccess.MaxRange, new ConfigDescription(
                 "How far away a chest can be, in metres.", new AcceptableValueRange<float>(1f, ChestAccess.MaxRange)));
+            FeedAnimals = Config.Bind("Animal feeding", "Enabled", true,
+                "Let hungry tamed animals eat from chests marked for it in the chest's Rules window.");
+            FeedRange = Config.Bind("Animal feeding", "Range", ChestAccess.MaxRange, new ConfigDescription(
+                "How far an animal can be from the chest, in metres.", new AcceptableValueRange<float>(1f, ChestAccess.MaxRange)));
             new Harmony(PluginGuid).PatchAll();
             Log.LogInfo($"{PluginName} {PluginVersion} loaded.");
         }

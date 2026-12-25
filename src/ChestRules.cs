@@ -7,7 +7,8 @@ namespace CoffinChest
 {
     /// <summary>
     /// What "Store nearby" puts in a chest: categories, specific items, or both. Saved on the
-    /// chest, so everyone shares it. It never limits what players put in by hand.
+    /// chest, so everyone shares it. It never limits what players put in by hand. Also holds the
+    /// chest's "feeds animals" switch, which has no effect on storing.
     /// </summary>
     internal sealed class ChestRules
     {
@@ -15,11 +16,16 @@ namespace CoffinChest
         private const string Key = "CoffinChest_Rules";
         private const string CategoryPrefix = "c:";
         private const string ItemPrefix = "i:";
+        private const string FeedMark = "feed";
 
         internal readonly HashSet<Category> Categories = new HashSet<Category>();
         /// <summary>Prefab names, in the order they were added.</summary>
         internal readonly List<string> Items = new List<string>();
 
+        /// <summary>Whether tamed animals may eat from this chest.</summary>
+        internal bool FeedsAnimals;
+
+        /// <summary>No rules about what to store.</summary>
         internal bool IsEmpty => Categories.Count == 0 && Items.Count == 0;
 
         internal static ChestRules Load(Container chest)
@@ -28,7 +34,8 @@ namespace CoffinChest
             string saved = chest.GetComponent<ZNetView>().GetZDO()?.GetString(Key) ?? "";
             foreach (string part in saved.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
             {
-                if (part.StartsWith(ItemPrefix, StringComparison.Ordinal)) rules.AddItem(part.Substring(ItemPrefix.Length));
+                if (part == FeedMark) rules.FeedsAnimals = true;
+                else if (part.StartsWith(ItemPrefix, StringComparison.Ordinal)) rules.AddItem(part.Substring(ItemPrefix.Length));
                 // Skips categories this version does not know.
                 else if (part.StartsWith(CategoryPrefix, StringComparison.Ordinal)
                     && Enum.TryParse(part.Substring(CategoryPrefix.Length), out Category category)
@@ -43,8 +50,9 @@ namespace CoffinChest
         /// <summary>Only for a chest this computer controls, such as the one the player has open.</summary>
         internal void Save(Container chest)
         {
-            chest.GetComponent<ZNetView>().GetZDO().Set(Key, string.Join("|",
-                Categories.OrderBy(c => c).Select(c => CategoryPrefix + c).Concat(Items.Select(i => ItemPrefix + i))));
+            IEnumerable<string> parts = Categories.OrderBy(c => c).Select(c => CategoryPrefix + c).Concat(Items.Select(i => ItemPrefix + i));
+            if (FeedsAnimals) parts = parts.Concat(new[] { FeedMark });
+            chest.GetComponent<ZNetView>().GetZDO().Set(Key, string.Join("|", parts));
         }
 
         internal bool AddItem(string prefab)
@@ -105,6 +113,7 @@ namespace CoffinChest
             if (string.IsNullOrEmpty(__result) || view == null || !view.IsValid()) return;
             ChestRules rules = ChestRules.Load(__instance);
             if (!rules.IsEmpty) __result += Localization.instance.Localize("\n<color=#9fd0ff>Stores: " + rules.Describe() + "</color>");
+            if (rules.FeedsAnimals) __result += "\n<color=#9fd0ff>Feeds tamed animals</color>";
         }
     }
 }

@@ -1,6 +1,6 @@
 # CoffinChest
 
-A Valheim mod that adds a coffin you can build. When you die, your items go to your coffin instead of a tombstone. It also lets you craft and build with materials from nearby chests, and put your items away in them with one button.
+A Valheim mod that adds a coffin you can build. When you die, your items go to your coffin instead of a tombstone. It also lets you craft and build with materials from nearby chests, and put your items away in them with one button. Tamed animals can eat from chests you choose.
 
 | | |
 | --- | --- |
@@ -69,7 +69,18 @@ Open a chest and click **Rules** to choose what **Store nearby** puts in it, eve
 - Rules never stop you from putting something in by hand, and crafting, fuel and restocking can use any chest.
 - Rules belong to the chest, so everyone shares them. Look at a chest to see them.
 
-### Settings
+## Feeding animals
+
+Open a chest, click **Rules** and turn on **Tamed animals eat from this chest**. Hungry tamed animals within 64 m then eat from it, one item at a time, whenever it holds something they like.
+
+- Only chests you mark are used, and looking at a chest shows whether it is marked. Coffins, carts and ships can't be marked.
+- Animals don't walk to the chest, so it can stand outside their pen.
+- They eat food on the ground first if they can reach it, and nothing from a chest that someone has open.
+- Fed animals breed, up to the game's usual limits.
+- Wild animals don't eat from chests, so taming still needs food on the ground.
+- As without the mod, animals only eat while a player is near enough for the game to load them.
+
+## Settings
 
 These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer.
 
@@ -82,6 +93,10 @@ These are in `BepInEx/config/mkreafle.coffinchest.cfg` on each player's computer
 | `Craft from chests` | `Enabled` | true | Use nearby chests for crafting and building |
 | `Craft from chests` | `Fuel` | true | Also take fuel from nearby chests |
 | `Craft from chests` | `Range` | 64 | 1-64 metres |
+| `Animal feeding` | `Enabled` | true | Let tamed animals eat from marked chests |
+| `Animal feeding` | `Range` | 64 | 1-64 metres, from the animal to the chest |
+
+In multiplayer, the animal feeding settings that count are those of the player whose game controls the animal, usually someone near it.
 
 64 m is as far as the game reliably keeps chests loaded. On the lowest simulation distance setting that can be as little as 32 m, and chests beyond the loaded area are skipped.
 

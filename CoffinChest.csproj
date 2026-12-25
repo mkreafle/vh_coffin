@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>CoffinChest</AssemblyName>
     <RootNamespace>CoffinChest</RootNamespace>
-    <Version>0.9.0</Version>
+    <Version>0.10.0</Version>
     <Description>Adds a coffin you can build. When you die, your items go to your coffin instead of a tombstone.</Description>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

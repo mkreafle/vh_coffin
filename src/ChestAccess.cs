@@ -91,8 +91,9 @@ namespace CoffinChest
         /// <summary>
         /// Asks for control. Permission can arrive before the chest's latest contents do, but
         /// control arrives together with them, so callers wait for <see cref="IsReady"/>.
+        /// A private chest only grants it to its builder, whom <paramref name="playerId"/> can name.
         /// </summary>
-        internal static Request Ask(Container chest)
+        internal static Request Ask(Container chest, long? playerId = null)
         {
             if (Requests.TryGetValue(chest, out Request last) && !last.Fulfilled && Time.time - last.Sent < AnswerSeconds) return last;
             // Replies still on their way from earlier requests must be recognised as ours too.
@@ -106,7 +107,8 @@ namespace CoffinChest
             else if (!view.IsOwner())
             {
                 request.RepliesExpected++;
-                chest.StackAll();
+                if (playerId == null) chest.StackAll();
+                else view.InvokeRPC("RPC_RequestStack", playerId.Value);
             }
             return request;
         }

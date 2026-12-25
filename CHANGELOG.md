@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+
+- Hungry tamed animals now eat from nearby chests that you mark with the new switch in the **Rules** window. No chest is marked by default.
+
 ## 0.9.0
 
 - New **Rules** button on chests: choose which categories and items "Store nearby" puts in each chest, even if it is empty.

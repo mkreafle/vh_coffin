@@ -11,7 +11,7 @@ namespace CoffinChest
     internal static class RulesWindow
     {
         private const float Width = 400f;
-        private const float Height = 412f;
+        private const float Height = 445f;
         private const int IconColumns = 8;
 
         private static readonly Color On = new Color(1f, 0.75f, 0.25f);
@@ -19,6 +19,7 @@ namespace CoffinChest
 
         private static GameObject _window;
         private static readonly Dictionary<Category, TMP_Text> Toggles = new Dictionary<Category, TMP_Text>();
+        private static TMP_Text _feedToggle;
         private static readonly List<Image> Icons = new List<Image>();
         private static Container _chest;
 
@@ -66,8 +67,10 @@ namespace CoffinChest
 
             Button(gui, "Add held item", new Vector2(105f, -358f), 182f, () => AddHeld(gui));
             Button(gui, "Add chest contents", new Vector2(295f, -358f), 182f, AddContents);
-            Button(gui, "Clear all", new Vector2(105f, -391f), 182f, () => Change(r => { r.Categories.Clear(); r.Items.Clear(); }));
-            Button(gui, "Close", new Vector2(295f, -391f), 182f, Close);
+            _feedToggle = Button(gui, "Feed animals", new Vector2(200f, -391f), 372f, () => Change(r => r.FeedsAnimals = !r.FeedsAnimals))
+                .GetComponentInChildren<TMP_Text>(true);
+            Button(gui, "Clear all", new Vector2(105f, -424f), 182f, () => Change(r => { r.Categories.Clear(); r.Items.Clear(); r.FeedsAnimals = false; }));
+            Button(gui, "Close", new Vector2(295f, -424f), 182f, Close);
         }
 
         internal static void ToggleOpen(InventoryGui gui)
@@ -167,10 +170,9 @@ namespace CoffinChest
             ChestRules rules = ChestRules.Load(_chest);
             foreach (KeyValuePair<Category, TMP_Text> toggle in Toggles)
             {
-                bool on = rules.Categories.Contains(toggle.Key);
-                toggle.Value.text = (on ? "[x] " : "[ ] ") + ItemCategories.Name(toggle.Key);
-                toggle.Value.color = on ? On : Off;
+                ShowToggle(toggle.Value, ItemCategories.Name(toggle.Key), rules.Categories.Contains(toggle.Key));
             }
+            ShowToggle(_feedToggle, "Tamed animals eat from this chest", rules.FeedsAnimals);
             for (int i = 0; i < Icons.Count; i++)
             {
                 bool used = i < rules.Items.Count;
@@ -178,6 +180,12 @@ namespace CoffinChest
                 // An item from a mod that is no longer installed has no icon, but can still be removed.
                 if (used) Icons[i].sprite = ChestRules.FindItem(rules.Items[i])?.m_itemData.GetIcon();
             }
+        }
+
+        private static void ShowToggle(TMP_Text text, string name, bool on)
+        {
+            text.text = (on ? "[x] " : "[ ] ") + name;
+            text.color = on ? On : Off;
         }
 
         private static Button Button(InventoryGui gui, string text, Vector2 position, float width, Action action)
